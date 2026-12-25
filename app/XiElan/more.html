@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4ed">
+  <meta name="description" content="XiE-Chat 是一款轻量级桌面聊天工具，支持群聊、私聊与在线用户列表，可连接自行部署的 TCP 服务端。">
+  <title>XiE-Chat — 轻量桌面聊天</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17251f;
+      --muted: #65746d;
+      --paper: #f5f4ed;
+      --surface: #fffefa;
+      --green: #b6f36b;
+      --green-dark: #193d2d;
+      --line: #dfe4d9;
+      --orange: #ff875d;
+      --shadow: 0 24px 70px rgba(27, 49, 37, .13);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 82% 13%, rgba(182, 243, 107, .22), transparent 28rem),
+        var(--paper);
+      color: var(--ink);
+      font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+      line-height: 1.6;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+
+    .wrap {
+      width: min(1120px, calc(100% - 48px));
+      margin-inline: auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 82px;
+      border-bottom: 1px solid rgba(23, 37, 31, .1);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -.04em;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--green-dark);
+      color: var(--green);
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: -.08em;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      color: #536159;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .nav a:hover { color: var(--ink); }
+
+    .nav .nav-cta {
+      padding: 10px 16px;
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      color: var(--ink);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: .92fr 1.08fr;
+      align-items: center;
+      gap: 54px;
+      min-height: 610px;
+      padding-block: 70px 82px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: #557044;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #83c73c;
+      content: "";
+    }
+
+    h1 {
+      max-width: 560px;
+      margin: 20px 0 18px;
+      font-size: clamp(44px, 6vw, 72px);
+      line-height: 1.08;
+      letter-spacing: -.07em;
+    }
+
+    h1 span {
+      text-decoration: underline;
+      text-decoration-color: var(--green);
+      text-decoration-thickness: .18em;
+      text-underline-offset: .06em;
+    }
+
+    .hero-copy {
+      max-width: 470px;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .button {
+      display: inline-flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 20px;
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      background: var(--ink);
+      color: white;
+      font-size: 14px;
+      font-weight: 700;
+      transition: transform .18s ease, background .18s ease;
+    }
+
+    .button:hover { transform: translateY(-2px); background: #2b4438; }
+
+    .button.secondary {
+      background: transparent;
+      color: var(--ink);
+    }
+
+    .button.secondary:hover { background: white; }
+
+    .microcopy {
+      margin-top: 17px;
+      color: #7a857e;
+      font-size: 12px;
+    }
+
+    .preview-wrap {
+      position: relative;
+      padding: 24px;
+      border: 1px solid rgba(23, 37, 31, .1);
+      border-radius: 28px;
+      background: rgba(255, 255, 250, .55);
+      box-shadow: var(--shadow);
+      transform: rotate(1.2deg);
+    }
+
+    .preview-wrap::before {
+      position: absolute;
+      z-index: -1;
+      top: -22px;
+      right: -17px;
+      width: 110px;
+      height: 110px;
+      border-radius: 28px;
+      background: var(--green);
+      content: "";
+    }
+
+    .app-window {
+      overflow: hidden;
+      min-height: 350px;
+      border: 1px solid #dfe5dc;
+      border-radius: 17px;
+      background: #fff;
+      box-shadow: 0 14px 36px rgba(23, 37, 31, .11);
+      transform: rotate(-1.2deg);
+    }
+
+    .window-bar {
+      display: flex;
+      height: 43px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 15px;
+      border-bottom: 1px solid #edf0e9;
+      background: #fbfcf9;
+      color: #536159;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .window-dots { display: flex; gap: 5px; }
+    .window-dots i { width: 7px; height: 7px; border-radius: 50%; background: #d8ded5; }
+    .window-dots i:first-child { background: #ff9878; }
+    .window-dots i:nth-child(2) { background: #f4c968; }
+    .window-dots i:nth-child(3) { background: #93d56e; }
+
+    .chat-layout {
+      display: grid;
+      min-height: 307px;
+      grid-template-columns: 138px 1fr;
+    }
+
+    .people {
+      padding: 18px 12px;
+      border-right: 1px solid #edf0e9;
+      background: #fbfcf9;
+    }
+
+    .people-title {
+      margin: 0 0 14px;
+      color: #536159;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .08em;
+    }
+
+    .person {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 11px 0;
+      color: #536159;
+      font-size: 11px;
+    }
+
+    .avatar {
+      display: grid;
+      width: 24px;
+      height: 24px;
+      flex: 0 0 24px;
+      place-items: center;
+      border-radius: 8px;
+      background: #e8f4d9;
+      color: #42672e;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .avatar.coral { background: #ffebe3; color: #b7593c; }
+    .avatar.blue { background: #e5eff9; color: #496d8d; }
+
+    .conversation {
+      display: flex;
+      flex-direction: column;
+      padding: 17px 18px 14px;
+    }
+
+    .chat-title {
+      padding-bottom: 12px;
+      border-bottom: 1px solid #edf0e9;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .chat-title small {
+      margin-left: 8px;
+      color: #89938b;
+      font-size: 9px;
+      font-weight: 500;
+    }
+
+    .message {
+      max-width: 84%;
+      margin-top: 18px;
+      padding: 9px 11px;
+      border-radius: 4px 12px 12px 12px;
+      background: #f2f5ef;
+      color: #3a4b40;
+      font-size: 10px;
+    }
+
+    .message.mine {
+      align-self: flex-end;
+      border-radius: 12px 4px 12px 12px;
+      background: #e9f8d7;
+    }
+
+    .message-label {
+      display: block;
+      margin-bottom: 3px;
+      color: #8a958c;
+      font-size: 8px;
+    }
+
+    .compose {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: auto;
+      padding: 9px 11px;
+      border: 1px solid #e8ece5;
+      border-radius: 9px;
+      color: #9aa39c;
+      font-size: 9px;
+    }
+
+    .compose b {
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--green-dark);
+      color: white;
+      font-size: 8px;
+    }
+
+    .trust-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 24px;
+      margin-top: 28px;
+      color: #69766d;
+      font-size: 12px;
+    }
+
+    .trust-row span::before {
+      margin-right: 7px;
+      color: #64a233;
+      content: "✓";
+      font-weight: 900;
+    }
+
+    .section {
+      padding-block: 92px;
+      border-top: 1px solid rgba(23, 37, 31, .1);
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 30px;
+      margin-bottom: 34px;
+    }
+
+    .section-heading h2 {
+      max-width: 560px;
+      margin: 10px 0 0;
+      font-size: clamp(32px, 4vw, 48px);
+      line-height: 1.15;
+      letter-spacing: -.06em;
+    }
+
+    .section-heading p {
+      max-width: 370px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .feature {
+      min-height: 210px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--surface);
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .feature:hover { transform: translateY(-4px); box-shadow: 0 16px 35px rgba(27, 49, 37, .08); }
+
+    .feature-icon {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 12px;
+      background: #edf6e3;
+      color: #44672f;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .feature h3 { margin: 18px 0 7px; font-size: 16px; }
+    .feature p { margin: 0; color: var(--muted); font-size: 13px; }
+
+    .start-section {
+      display: grid;
+      grid-template-columns: .82fr 1.18fr;
+      gap: 60px;
+      align-items: start;
+    }
+
+    .start-intro h2 {
+      margin: 10px 0 14px;
+      font-size: clamp(32px, 4vw, 48px);
+      line-height: 1.15;
+      letter-spacing: -.06em;
+    }
+
+    .start-intro p { color: var(--muted); font-size: 14px; }
+
+    .steps { display: grid; gap: 12px; }
+
+    .step {
+      display: grid;
+      grid-template-columns: 46px 1fr;
+      gap: 15px;
+      padding: 19px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+    }
+
+    .step-number {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--green);
+      color: var(--green-dark);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .step h3 { margin: 1px 0 4px; font-size: 15px; }
+    .step p { margin: 0; color: var(--muted); font-size: 13px; }
+
+    code {
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: #edf1e9;
+      color: #334d3c;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: .92em;
+    }
+
+    .note {
+      display: flex;
+      gap: 12px;
+      margin-top: 18px;
+      padding: 16px 18px;
+      border: 1px solid #f1d8a8;
+      border-radius: 14px;
+      background: #fff7e7;
+      color: #775a28;
+      font-size: 12px;
+    }
+
+    .note strong { display: block; margin-bottom: 3px; }
+
+    .about-band {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      padding: 30px;
+      border-radius: 22px;
+      background: var(--green-dark);
+      color: #f6f7ef;
+    }
+
+    .about-band h2 {
+      margin: 0;
+      font-size: clamp(26px, 3vw, 36px);
+      line-height: 1.2;
+      letter-spacing: -.05em;
+    }
+
+    .about-band p { margin: 0; color: #d1ddcf; font-size: 14px; }
+
+    .tech-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      grid-column: 1 / -1;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, .18);
+    }
+
+    .tech-list span {
+      padding: 7px 11px;
+      border: 1px solid rgba(255, 255, 255, .22);
+      border-radius: 999px;
+      color: #e7f2dd;
+      font-size: 11px;
+    }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding-block: 28px 36px;
+      color: #78837b;
+      font-size: 12px;
+    }
+
+    .footer .brand { color: var(--ink); font-size: 15px; }
+    .footer .brand-mark { width: 28px; height: 28px; border-radius: 9px; font-size: 14px; }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; gap: 44px; padding-top: 54px; }
+      .hero-copy { max-width: 580px; }
+      .preview-wrap { width: min(100%, 620px); margin-inline: auto; }
+      .feature-grid { grid-template-columns: repeat(2, 1fr); }
+      .start-section { grid-template-columns: 1fr; gap: 26px; }
+    }
+
+    @media (max-width: 600px) {
+      .wrap { width: min(100% - 32px, 1120px); }
+      .topbar { min-height: 68px; }
+      .nav { gap: 14px; font-size: 12px; }
+      .nav a:not(.nav-cta) { display: none; }
+      .nav .nav-cta { padding: 8px 12px; }
+      .hero { min-height: auto; padding-block: 52px 64px; }
+      h1 { font-size: clamp(43px, 13vw, 62px); }
+      .hero-copy { font-size: 15px; }
+      .preview-wrap { padding: 12px; border-radius: 21px; }
+      .preview-wrap::before { right: 0; width: 80px; height: 80px; }
+      .chat-layout { grid-template-columns: 105px 1fr; }
+      .people { padding-inline: 8px; }
+      .conversation { padding-inline: 11px; }
+      .section { padding-block: 68px; }
+      .section-heading { display: block; }
+      .section-heading p { margin-top: 15px; }
+      .feature-grid { grid-template-columns: 1fr; }
+      .feature { min-height: 0; }
+      .about-band { grid-template-columns: 1fr; padding: 23px; }
+      .tech-list { grid-column: auto; }
+      .footer { align-items: flex-start; flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
+  <style>
+    body { background: #fff; }
+    .wrap { width: min(940px, calc(100% - 40px)); }
+    .topbar { min-height: 68px; }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #234b35;
+      color: #fff;
+      font-size: 15px;
+    }
+    .nav { gap: 24px; }
+    .nav .nav-cta { padding: 7px 12px; border-color: #d7ddd7; border-radius: 6px; }
+    .hero {
+      display: block;
+      min-height: 0;
+      padding-block: 76px 62px;
+    }
+    .hero > div:first-child { max-width: 650px; }
+    .eyebrow { color: #52715c; letter-spacing: .06em; }
+    h1 {
+      margin-block: 14px;
+      font-size: clamp(42px, 6vw, 60px);
+      letter-spacing: -.055em;
+    }
+    h1 span { color: #477153; text-decoration: none; }
+    .hero-copy { max-width: 600px; font-size: 16px; }
+    .button {
+      min-height: 42px;
+      padding-inline: 16px;
+      border-radius: 7px;
+      background: #234b35;
+    }
+    .button:hover { background: #315d43; }
+    .button.secondary { border-color: #d7ddd7; background: #fff; }
+    .button.secondary:hover { background: #f5f7f4; }
+    .preview-wrap { display: none; }
+    .trust-row { gap: 10px 20px; margin-top: 20px; }
+    .section { padding-block: 58px; }
+    .section-heading { display: block; margin-bottom: 24px; }
+    .section-heading h2,
+    .start-intro h2 { font-size: clamp(29px, 4vw, 40px); }
+    .section-heading p { margin-top: 12px; }
+    .feature-grid { gap: 0 20px; }
+    .feature {
+      min-height: 0;
+      padding: 17px 0;
+      border: 0;
+      border-top: 1px solid #e6e9e5;
+      border-radius: 0;
+      background: transparent;
+    }
+    .feature:hover { transform: none; box-shadow: none; }
+    .feature-icon {
+      display: inline-grid;
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: #f0f4ef;
+      font-size: 13px;
+    }
+    .feature h3 { margin: 10px 0 4px; }
+    .start-section { grid-template-columns: .8fr 1.2fr; gap: 42px; }
+    .step {
+      grid-template-columns: 34px 1fr;
+      gap: 11px;
+      padding: 15px 0;
+      border: 0;
+      border-top: 1px solid #e6e9e5;
+      border-radius: 0;
+      background: transparent;
+    }
+    .step-number {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: #f0f4ef;
+      font-size: 10px;
+    }
+    .note {
+      padding: 12px 14px;
+      border-color: #e6e9e5;
+      border-radius: 8px;
+      background: #f7f8f6;
+      color: #59665d;
+    }
+    .about-band {
+      grid-template-columns: 1fr 1.2fr;
+      gap: 18px 30px;
+      padding: 26px 0;
+      border-top: 1px solid #e6e9e5;
+      border-radius: 0;
+      background: #fff;
+      color: var(--ink);
+    }
+    .about-band p { color: var(--muted); }
+    .tech-list {
+      gap: 7px;
+      padding-top: 14px;
+      border-color: #e6e9e5;
+    }
+    .tech-list span {
+      padding: 4px 8px;
+      border-color: #e0e5df;
+      border-radius: 5px;
+      color: #536159;
+    }
+    .footer { padding-block: 22px 30px; border-top: 1px solid #e6e9e5; }
+    @media (max-width: 900px) {
+      .hero { padding-block: 58px 48px; }
+      .start-section { grid-template-columns: 1fr; gap: 20px; }
+    }
+    @media (max-width: 600px) {
+      .wrap { width: calc(100% - 32px); }
+      .topbar { min-height: 60px; }
+      .nav { gap: 10px; }
+      .nav a:not(.nav-cta) { display: none; }
+      .nav .nav-cta { padding: 6px 10px; }
+      .hero { padding-block: 48px 38px; }
+      h1 { font-size: clamp(40px, 12vw, 54px); }
+      .hero-copy { font-size: 15px; }
+      .section { padding-block: 42px; }
+      .feature-grid { grid-template-columns: 1fr 1fr; }
+      .feature { padding-right: 8px; }
+      .about-band { grid-template-columns: 1fr; gap: 12px; }
+      .tech-list { grid-column: auto; }
+      .footer { align-items: center; flex-direction: row; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap topbar">
+    <a class="brand" href="#" aria-label="XiE-Chat 首页">
+      <img class="brand-mark" src="favicon.svg" alt="" aria-hidden="true">
+      <span>XiE-Chat</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="#features">功能</a>
+      <a href="#start">快速开始</a>
+      <a href="#about">关于项目</a>
+      <a class="nav-cta" href="#start">开始使用 <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="wrap hero" aria-labelledby="hero-title">
+      <div>
+        <div class="eyebrow">轻量桌面聊天 · Beta 2.2.2</div>
+        <h1 id="hero-title">简单连接，<br><span>开始对话。</span></h1>
+        <p class="hero-copy">
+          一款基于 TCP 的桌面聊天工具。连接自己的服务端，支持群聊、私聊和在线成员查看。
+        </p>
+        <div class="actions">
+          <a class="button" href="#start">查看快速开始 <span aria-hidden="true">↓</span></a>
+          <a class="button secondary" href="#features">了解功能</a>
+        </div>
+        <p class="microcopy">当前为 Beta 版本，需要可访问的 XiE-Chat 服务端。</p>
+        <div class="trust-row" aria-label="主要特点">
+          <span>群聊与私聊</span>
+          <span>在线用户列表</span>
+          <span>自选服务器地址</span>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="wrap section" id="features" aria-labelledby="features-title">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">核心功能</div>
+          <h2 id="features-title">日常聊天需要的，<br>简单而清楚。</h2>
+        </div>
+        <p>客户端负责聊天界面，服务端处理成员状态和消息转发。</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">群</div>
+          <h3>实时群聊</h3>
+          <p>向已连接成员发送广播消息，聊天记录带有时间标记。</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">私</div>
+          <h3>成员私聊</h3>
+          <p>从在线列表选择对象，发送仅面向目标成员的私聊消息。</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">人</div>
+          <h3>在线状态</h3>
+          <p>查看当前在线成员，并收到成员加入或离开的系统提示。</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">TCP</div>
+          <h3>自选服务器</h3>
+          <p>填写用户名、服务器地址和端口，连接到对应的 XiE-Chat 服务端。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap section start-section" id="start" aria-labelledby="start-title">
+      <div class="start-intro">
+        <div class="eyebrow">快速开始</div>
+        <h2 id="start-title">客户端与服务端，<br>一起准备好。</h2>
+        <p>先启动服务端，再用客户端填写用户名、服务器地址和端口。</p>
+      </div>
+      <div>
+        <div class="steps">
+          <article class="step">
+            <div class="step-number">01</div>
+            <div>
+              <h3>启动配套服务端</h3>
+              <p>运行 <code>DSA/ser.py</code> 并设置监听端口。服务端支持 IPv4/IPv6，实际可连接性取决于网络与防火墙设置。</p>
+            </div>
+          </article>
+          <article class="step">
+            <div class="step-number">02</div>
+            <div>
+              <h3>打开桌面客户端</h3>
+              <p>运行 <code>DSA/cen2.py</code>。在加入界面填写用户名、服务器地址和与服务端一致的端口。</p>
+            </div>
+          </article>
+          <article class="step">
+            <div class="step-number">03</div>
+            <div>
+              <h3>连接后开始聊天</h3>
+              <p>使用群聊模式向成员广播，或在左侧在线用户列表中选人切换到私聊模式。</p>
+            </div>
+          </article>
+        </div>
+        <div class="note" role="note">
+          <span aria-hidden="true">!</span>
+          <div>
+            <strong>Beta 版本须知</strong>
+            <span>客户端启动时会检查在线测试通道；此外，当前通信未实现 TLS 加密或账号身份认证，请勿传输密码、个人隐私等敏感信息。</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="about" aria-labelledby="about-title">
+      <div class="about-band">
+        <h2 id="about-title">小而直接，<br>也适合动手探索。</h2>
+        <p>项目使用 Python、Tkinter 和 Socket 实现。目前提供源代码，尚无正式安装包或公共托管服务。</p>
+        <div class="tech-list" aria-label="项目技术与能力">
+          <span>Python</span>
+          <span>Tkinter</span>
+          <span>TCP Socket</span>
+          <span>IPv4 / IPv6 服务端</span>
+          <span>群聊</span>
+          <span>私聊</span>
+          <span>Beta 2.2.2</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <a class="brand" href="#" aria-label="返回首页">
+      <img class="brand-mark" src="favicon.svg" alt="" aria-hidden="true">
+      <span>XiE-Chat</span>
+    </a>
+    <span>轻量聊天，简单连接。 · Beta 2.2.2 · 本界面由AI编写（AI太好用了你们知道吗）</span>
+  </footer>
+</body>
+</html>

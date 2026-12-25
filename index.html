@@ -1,0 +1,341 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>关于我</title>
+    <link rel="icon" href="src/head.jpg">
+    <style>
+        body {
+            background: url("src/bg.png");
+            background-repeat: no-repeat;
+            background-position: center center;
+            background-size: cover;
+            background-attachment: fixed;
+            font-family: Arial, sans-serif;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 0;
+            min-width: 0;
+        }
+
+        #about {
+            width: 900px;
+            min-height: 600px;
+            max-width: calc(100% - 32px);
+            margin: 40px auto 0;
+            position: relative;
+            border-radius: 16px;
+            background-color: rgb(255, 255, 255, 0.25);
+            text-align:  center;
+            box-sizing: border-box;
+            padding: 30px 24px;
+        }
+
+        #about img {
+            position: static;
+            display: block;
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 5px;
+            margin: 0 auto 24px;
+        }
+
+        #about h1 {
+            color: black;
+            font-size: 30px;
+            margin: 0 0 20px;
+            line-height: 1.3;
+        }
+
+        #about p {
+            color: black;
+            font-size: 18px;
+            margin: 0 auto;
+            max-width: 620px;
+            line-height: 1.7;
+        }
+
+        .title {
+            text-align: center;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            font-size: 36px;
+            margin-top: 30px;
+            margin-bottom: 30px;
+        }
+
+        #app {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+            align-items: center;
+            width: min(1200px, calc(100% - 32px));
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        #XiE-Chat,
+        #XiElan{
+            width: min(723px, 100%);
+            height: 349px;
+            position: relative;
+            border-radius: 50px;
+            transition: all 0.5s;
+            background: transparent;
+            margin: 0;
+            float:left;
+            text-align: center;
+        }
+
+        #XiE-Chat:hover,
+        #XiElan:hover{
+            background-color: rgb(255, 255, 255,0.4);
+        }
+
+        #XiE-Chat img,
+        #XiElan img{
+            position: absolute;
+            top:10%;
+            left: 240px;
+            transition: all 0.3s;
+            border-radius: 10px;
+        }
+
+        #XiE-Chat:hover img,
+        #XiElan:hover img{
+            left: 40px;
+        }
+
+        #XiE-Chat h1,
+        #XiElan h1{
+            color: #333;
+            font-size: 28px;
+            position: absolute;
+            left: 420px;
+            top: 20px;
+            opacity: 0;
+            transition: all 0.3s;
+            margin: 0;
+            text-align: center;
+        }
+
+        #XiE-Chat p,
+        #XiElan p{
+            color: black;
+            font-size: 18px;
+            position: absolute;
+            left: 350px;
+            top: 80px;
+            opacity: 0;
+            transition: all 0.3s;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        #XiE-Chat .down_app,
+        #XiElan .down_app{
+            padding: 6px 12px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            text-decoration: none;
+            position: absolute;
+            left: 500px;
+            top: 280px;
+            background: linear-gradient(135deg, #73ff00, #ff8534, #d3b719);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0;
+        }
+
+        #XiE-Chat .look_more,
+        #XiElan .look_more{
+            padding: 6px 12px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            text-decoration: none;
+            position: absolute;
+            left: 580px;
+            top: 280px;
+            background: linear-gradient(135deg, #73ff00, #ff8534, #d3b719);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0;
+        }
+
+        #XiE-Chat:hover h1,
+        #XiE-Chat:hover p,
+        #XiE-Chat:hover .down_app,
+        #XiE-Chat:hover .look_more,
+        #XiElan:hover h1,
+        #XiElan:hover p,
+        #XiElan:hover .down_app,
+        #XiElan:hover .look_more{
+            opacity: 1;
+        }
+
+        #XiE-Chat:hover .down_app,
+        #XiE-Chat:hover .look_more,
+        #XiElan:hover .down_app,
+        #XiElan:hover .look_more{
+            transform: translateY(-2px);
+            box-shadow: 0 12px 20px rgba(74, 108, 247, 0.4);
+        }
+
+        @media (max-width: 600px) {
+            body {
+                background-attachment: scroll;
+                background-position: center center;
+            }
+
+            .title {
+                font-size: 30px;
+                margin: 24px 0;
+            }
+
+            #about {
+                min-height: 0;
+                margin-top: 24px;
+                padding: 28px 18px 32px;
+            }
+
+            #about h1 {
+                font-size: 25px;
+            }
+
+            #about p {
+                font-size: 16px;
+                line-height: 1.65;
+            }
+
+            #XiE-Chat,
+            #XiElan {
+                height: auto;
+                min-height: 420px;
+                padding: 28px 18px;
+                box-sizing: border-box;
+            }
+
+            #XiE-Chat img,
+            #XiElan img {
+                position: static;
+                display: block;
+                width: min(180px, 70vw);
+                height: auto;
+                margin: 0 auto 22px;
+            }
+
+            #XiE-Chat h1,
+            #XiElan h1,
+            #XiE-Chat p,
+            #XiElan p {
+                position: static;
+                opacity: 1;
+                margin: 0 auto;
+            }
+
+            #XiE-Chat h1,
+            #XiElan h1 {
+                font-size: 24px;
+                line-height: 1.35;
+            }
+
+            #XiE-Chat p,
+            #XiElan p {
+                margin-top: 18px;
+                font-size: 16px;
+                line-height: 1.5;
+            }
+
+            #XiE-Chat .down_app,
+            #XiElan .down_app,
+            #XiE-Chat .look_more,
+            #XiElan .look_more {
+                position: static;
+                display: inline-block;
+                opacity: 1;
+                margin: 24px 4px 0;
+            }
+
+            #XiE-Chat:hover,
+            #XiElan:hover {
+                background-color: transparent;
+            }
+
+            #XiE-Chat:hover img,
+            #XiElan:hover img {
+                left: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+
+
+
+    <h2 class="title">About Me</h2>
+    <div id="about">
+        <img src="src/head.jpg" alt="XFATC">
+        <h1>你好，我叫屑肥肠</h1>
+        <p id="me">
+            <br><b>英文名：</b>XFATC(XiE_Fat_CHang也是我)<br>
+            10后<br>
+            只会Ctrl CV的初学者<br>
+            会一点python,HTML...<br><br>
+            <b>奖项：</b><br>
+            联合国2019年度“地球卫士奖”联合获奖人。（bushi<br>
+            青少年宫创新科技算法挑战活动 一等奖<br>
+            全国青少年劳动技能与智能设计大赛 银奖<br>
+            <br>正在备考Python五级...<br>
+            ......<br>
+        </p>
+    </div>
+
+    <h2 class="title">作品</h2>
+
+    <div id="app">
+        <div id="XiE-Chat">
+            <img src="app/XiE-Chat/favicon.svg" alt="XiE_Chat" width="200px">
+            <h1>XiE-Chat PC端</h1>
+            <p>
+                Python开发
+                <br>
+                遇到bug你别急
+                <br><del>因为我也懒得修(bushi</del>
+                <br>
+                发布于3月7日，最新力作<br>
+                <br>
+                最新版本：beta2.2.2<br><br>
+            </p>
+            <!-- <a href="app/XiE-Chat/XiE-Chat.zip" class="down_app">下载</a> -->
+            <a href="app/XiE-Chat/more" class="look_more">官网</a>
+        </div>
+        <div id="XiElan">
+            <img src="app/XiElan/icon.png" alt="XiElan" width="200px">
+            <h1>XiE浏览器重写版-PE端</h1>
+            <p>
+                JavaScript开发<br><br>
+                原先开发的XiE浏览器的重写版<br><br>
+                最新版本：beta2.2.2<br><br>
+                这是个假的<br><br>
+            </p>
+            <!-- <a href="src/app/XiElan/XiE-Chat.exe" class="down_app">下载</a> -->
+            <a href="src/app/XiElan/more.html" class="look_more">详情</a>
+        </div>
+    </div>
+</body>
+
+</html>
